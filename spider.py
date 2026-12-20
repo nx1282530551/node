@@ -1,6 +1,5 @@
 import requests
 import random
-import time
 import re
 import datetime
 
@@ -50,11 +49,9 @@ def crawl2():
         response.raise_for_status()
         page_source = response.text
 
-        # 调试输出，看原始md内容
         print("====crawl2 raw content preview====")
         print(page_source[:4000])
 
-        # 使用片段关键词，不使用完整长句，规避中间换行\n打断匹配
         keyword_start = 'Clash Meta for Android 通用）'
         keyword_end = '哪个 Clash 客户端'
 
@@ -65,19 +62,16 @@ def crawl2():
         if end_index == -1:
             return f"未找到结束标识:{keyword_end}"
 
-        # 截取两段标识之间全部内容，里面会混杂换行
         text = page_source[start_index:end_index]
         print("====截取中间区域====")
         print(text)
 
-        # 正则提取https链接，匹配直到空格、括号、引号结束
         match = re.search(r'https://[^\s\)\"\']+', text)
         if match:
             return match.group()
         return "未提取到有效链接"
     except Exception as e:
         return f"crawl2异常：{str(e)}"
-
 
 # ==============================================
 # GitHub 复制按钮
