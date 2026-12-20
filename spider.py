@@ -52,8 +52,8 @@ def crawl2():
         # 只打印前 3000 字符，避免日志爆炸
         print("page preview:", repr(response.text[:3000]))
 
-        keyword_start = '免费Clash订阅链接（Clash Verge Rev / FlClash / Clash Meta for Android 通用）'
-        keyword_end = '选哪个 Clash 客户端'
+        keyword_start = 'Clash Meta for Android 通用）'
+        keyword_end = '哪个 Clash 客户端'
 
         print("keyword in page:", keyword_start in response.text)
         start_index = response.text.find(keyword_start)
