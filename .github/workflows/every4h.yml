@@ -30,4 +30,5 @@ jobs:
         uses: EndBug/add-and-commit@v9
         with:
           message: "自动更新（4小时）"
-          push_args: --force-with-lease
+          pull: true
+          push_attempts: 3
