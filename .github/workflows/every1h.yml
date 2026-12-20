@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: '0 */1 * * *'
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,11 +11,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - run: pip install requests
       - run: python3 spider.py
-      - uses: EndBug/add-and-commit@v9
+
+      - name: Commit & Push
+        uses: EndBug/add-and-commit@v9
         with:
           message: "自动更新（1小时）"
+          push_args: --force-with-lease
