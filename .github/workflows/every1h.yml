@@ -10,6 +10,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Lock
+        uses: trstringer/joblock@v1
+        with:
+          lock_name: "spider-lock"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
