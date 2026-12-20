@@ -4,20 +4,17 @@ on:
     - cron: '0 */4 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: "spider-shared"
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: 获取互斥锁
-        uses: trstringer/joblock@v1
-        with:
-          lock_name: "spider-lock"
-
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -26,9 +23,12 @@ jobs:
       - run: pip install requests
       - run: python3 spider.py
 
-      - name: Commit & Push
-        uses: EndBug/add-and-commit@v9
-        with:
-          message: "自动更新（4小时）"
-          pull: true
-          push_attempts: 3
+      - name: Commit and push
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@github.com"
+          git fetch origin main
+          git reset --hard origin/main
+          git add .
+          git commit -m "自动更新（4小时）" || echo "没有文件变更，跳过提交"
+          git push origin main
