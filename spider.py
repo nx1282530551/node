@@ -2,6 +2,7 @@ import requests
 import random
 import re
 import datetime
+import sys
 
 # ==============================================
 # 爬虫 1
@@ -82,24 +83,58 @@ def copy_btn(text):
     return f"```copy\n{text}\n```"
 
 # ==============================================
-# 生成 README
+# 读取旧 README，局部替换，避免覆盖另一块
 # ==============================================
+def read_old_readme():
+    try:
+        with open("README.md", "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+
 if __name__ == "__main__":
-    data1 = crawl1()
-    data2 = crawl2()
+    mode = "4h"
+    for arg in sys.argv[1:]:
+        if arg.startswith("mode="):
+            mode = arg.split("=", 1)[1]
 
-    print("==== result1 ====")
-    print(data1)
-    print("==== result2 ====")
-    print(data2)
-
-    data1_btn = copy_btn(data1)
-    data2_btn = copy_btn(data2)
+    old = read_old_readme()
 
     now = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
     update_time = now.strftime("%Y-%m-%d %H:%M:%S")
 
-    content = f"""# 自动更新订阅
+    if mode == "1h":
+        # 一小时：只更新短 node
+        data2 = crawl2()
+        data2_btn = copy_btn(data2)
+        # 替换【短node更新】区块，保留原来长node
+        import re
+        new_content = re.sub(
+            r'(## 短node更新\s*\n)[^\n]+',
+            rf'\1{data2_btn}',
+            old
+        )
+        # 如果文件不存在/匹配失败，直接写全新模板
+        if new_content == old:
+            new_content = f"""# 自动更新订阅
+
+## 长node更新
+`等待4小时更新`
+
+## 短node更新
+{data2_btn}
+
+---
+⏱ 更新时间：{update_time}（东八区）
+"""
+    else:
+        # 4小时：全部抓取，全部更新
+        data1 = crawl1()
+        data2 = crawl2()
+        data1_btn = copy_btn(data1)
+        data2_btn = copy_btn(data2)
+
+        new_content = f"""# 自动更新订阅
 
 ## 长node更新
 {data1_btn}
@@ -112,4 +147,6 @@ if __name__ == "__main__":
 """
 
     with open("README.md", "w", encoding="utf-8") as f:
-        f.write(content.strip())
+        f.write(new_content.strip())
+
+    print("运行模式：", mode)
