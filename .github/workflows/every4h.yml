@@ -1,34 +1,44 @@
-name: Every4Hour
+name: Auto Update Subscribe
 on:
   schedule:
+    - cron: '0 * * * *'
     - cron: '0 */4 * * *'
   workflow_dispatch:
 
-concurrency:
-  group: "spider-shared"
-  cancel-in-progress: false
-
 jobs:
-  build:
+  run:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          python-version: '3.11'
+          persist-credentials: true
 
-      - run: pip install requests
-      - run: python3 spider.py
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-      - name: Commit and push
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run script
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            HOUR=$(date +%H)
+            if [ $((HOUR % 4)) -eq 0 ]; then
+              python spider.py mode=4h
+            else
+              python spider.py mode=1h
+            fi
+          else
+            python spider.py mode=4h
+          fi
+
+      - name: Commit & Push
         run: |
           git config --global user.name "github-actions"
           git config --global user.email "actions@github.com"
-          git fetch origin main
-          git reset --hard origin/main
-          git add .
-          git commit -m "自动更新（4小时）" || echo "没有文件变更，跳过提交"
-          git push origin main
+          git add README.md
+          git commit -m "auto update $(date '+%Y-%m-%d %H:%M:%S')" || echo "no change"
+          git push
