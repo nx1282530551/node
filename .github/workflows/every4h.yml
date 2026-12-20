@@ -3,18 +3,31 @@ on:
   schedule:
     - cron: '0 */4 * * *'
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: 获取互斥锁
+        uses: trstringer/joblock@v1
+        with:
+          lock_name: "spider-lock"
+
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - run: pip install requests
       - run: python3 spider.py
-      - uses: EndBug/add-and-commit@v9
+
+      - name: Commit & Push
+        uses: EndBug/add-and-commit@v9
         with:
           message: "自动更新（4小时）"
+          push_args: --force-with-lease
