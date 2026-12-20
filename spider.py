@@ -44,32 +44,40 @@ def crawl2():
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         ]
-        url = 'https://raw.githubusercontent.com/abshare3/abshare3.github.io'
+        url = 'https://raw.githubusercontent.com/abshare3/abshare3.github.io/main/README.md'
         headers = {'User-Agent': random.choice(user_agent_list)}
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
         page_source = response.text
 
-        print("==== crawl2 raw 片段 ====")
+        # 调试输出，看原始md内容
+        print("====crawl2 raw content preview====")
         print(page_source[:4000])
 
-        # 改用短特征词定位，不要整句
-        flag = "Clash Meta for Android 通用）"
-        if flag not in page_source:
-            return "未找到【免费Clash订阅链接】"
-        start_index = page_source.find(flag)
-        end_index = page_source.find("选哪个 Clash 客户端", start_index)
-        if end_index == -1:
-            return "未找到结束标识"
-        text = page_source[start_index:end_index]
+        # 使用片段关键词，不使用完整长句，规避中间换行\n打断匹配
+        keyword_start = 'Clash Meta for Android 通用）'
+        keyword_end = '哪个 Clash 客户端'
 
-        # 正则提取 https 链接，比 find 更稳
-        match = re.search(r'https://[^\s\)\"]+', text)
+        start_index = page_source.find(keyword_start)
+        if start_index == -1:
+            return f"未找到起始标识:{keyword_start}"
+        end_index = page_source.find(keyword_end, start_index)
+        if end_index == -1:
+            return f"未找到结束标识:{keyword_end}"
+
+        # 截取两段标识之间全部内容，里面会混杂换行
+        text = page_source[start_index:end_index]
+        print("====截取中间区域====")
+        print(text)
+
+        # 正则提取https链接，匹配直到空格、括号、引号结束
+        match = re.search(r'https://[^\s\)\"\']+', text)
         if match:
             return match.group()
         return "未提取到有效链接"
     except Exception as e:
         return f"crawl2异常：{str(e)}"
+
 
 # ==============================================
 # GitHub 复制按钮
