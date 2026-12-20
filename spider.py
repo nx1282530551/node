@@ -54,7 +54,7 @@ def crawl2():
         print(page_source[:4000])
 
         # 改用短特征词定位，不要整句
-        flag = "免费Clash订阅链接"
+        flag = "Clash Meta for Android 通用）"
         if flag not in page_source:
             return "未找到【免费Clash订阅链接】"
         start_index = page_source.find(flag)
