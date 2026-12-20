@@ -48,8 +48,8 @@ def crawl2():
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
         page_source = response.text
-        keyword_start = '免费v2rayN订阅链接'
-        keyword_end = '费iOS小火箭订阅链接'
+        keyword_start = '免费Clash订阅链接（Clash Verge Rev / FlClash / Clash Meta for Android 通用）'
+        keyword_end = '选哪个 Clash 客户端'
         start_index = page_source.find(keyword_start)
         if start_index == -1:
             return "未找到内容"
