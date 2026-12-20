@@ -41,29 +41,35 @@ def crawl1():
 def crawl2():
     try:
         user_agent_list = [
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/517.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         ]
         url = 'https://github.com/abshare3/abshare3.github.io'
         headers = {'User-Agent': random.choice(user_agent_list)}
-        response = requests.get(url, headers=headers, timeout=10)
-        response.raise_for_status()
-        page_source = response.text
+        response = requests.get(url, headers=headers, timeout=15)
+        print("status_code:", response.status_code)
+        print("response url:", response.url)  # 看是否被跳转
+        # 只打印前 3000 字符，避免日志爆炸
+        print("page preview:", repr(response.text[:3000]))
+
         keyword_start = '免费Clash订阅链接（Clash Verge Rev / FlClash / Clash Meta for Android 通用）'
         keyword_end = '选哪个 Clash 客户端'
-        start_index = page_source.find(keyword_start)
+
+        print("keyword in page:", keyword_start in response.text)
+        start_index = response.text.find(keyword_start)
         if start_index == -1:
             return "未找到内容"
-        end_index = page_source.find(keyword_end, start_index)
+        end_index = response.text.find(keyword_end, start_index)
         if end_index == -1:
             return "未找到结束标识"
-        text = page_source[start_index:end_index + len(keyword_end)]
+        text = response.text[start_index:end_index + len(keyword_end)]
         start = text.find('https')
         end = text.find('\\', start)
         if start != -1 and end != -1:
             return text[start:end]
         return "未提取到有效链接"
     except Exception as e:
-        return f"{str(e)}"
+        return f"异常：{str(e)}"
 
 # ==============================================
 # GitHub 唯一可用：复制图标 + 原生复制功能
