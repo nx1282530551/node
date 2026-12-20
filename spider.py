@@ -41,49 +41,55 @@ def crawl1():
 def crawl2():
     try:
         user_agent_list = [
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/517.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         ]
-        # 优先 raw 地址，减少 GitHub 网页风控
         url = 'https://raw.githubusercontent.com/abshare3/abshare3.github.io/main/README.md'
         headers = {'User-Agent': random.choice(user_agent_list)}
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
         page_source = response.text
 
-        keyword_start = '免费Clash订阅链接（Clash Verge Rev / FlClash / Clash Meta for Android 通用）'
-        keyword_end = '选哪个 Clash 客户端'
-        start_index = page_source.find(keyword_start)
-        if start_index == -1:
-            return "未找到内容"
-        end_index = page_source.find(keyword_end, start_index)
+        print("==== crawl2 raw 片段 ====")
+        print(page_source[:4000])
+
+        # 改用短特征词定位，不要整句
+        flag = "免费Clash订阅链接"
+        if flag not in page_source:
+            return "未找到【免费Clash订阅链接】"
+        start_index = page_source.find(flag)
+        end_index = page_source.find("选哪个 Clash 客户端", start_index)
         if end_index == -1:
             return "未找到结束标识"
-        text = page_source[start_index:end_index + len(keyword_end)]
-        start = text.find('https')
-        end = text.find('\\', start)
-        if start != -1 and end != -1:
-            return text[start:end]
+        text = page_source[start_index:end_index]
+
+        # 正则提取 https 链接，比 find 更稳
+        match = re.search(r'https://[^\s\)\"]+', text)
+        if match:
+            return match.group()
         return "未提取到有效链接"
     except Exception as e:
-        return f"{str(e)}"
+        return f"crawl2异常：{str(e)}"
 
 # ==============================================
-# GitHub 唯一可用：复制图标 + 原生复制功能
-# 无JS、不显示代码、点击就能复制
+# GitHub 复制按钮
 # ==============================================
 def copy_btn(text):
     if "未" in text or "异常" in text:
         return f"`{text}`"
-
-    # 核心：GitHub 原生代码块，自带复制按钮，无任何文字
     return f"```copy\n{text}\n```"
 
 # ==============================================
-# 生成内容
+# 生成 README
 # ==============================================
 if __name__ == "__main__":
     data1 = crawl1()
     data2 = crawl2()
+
+    print("==== result1 ====")
+    print(data1)
+    print("==== result2 ====")
+    print(data2)
 
     data1_btn = copy_btn(data1)
     data2_btn = copy_btn(data2)
