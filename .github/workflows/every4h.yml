@@ -2,7 +2,7 @@ name: Auto Update Subscribe
 on:
   schedule:
     - cron: '0 * * * *'
-    - cron: '0 */4 * * *'
+    - cron: '0 0,4,8,12,16,20 * * *'
   workflow_dispatch:
 
 jobs:
@@ -24,15 +24,13 @@ jobs:
 
       - name: Run script
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            HOUR=$(date +%H)
-            if [ $((HOUR % 4)) -eq 0 ]; then
-              python spider.py mode=4h
-            else
-              python spider.py mode=1h
-            fi
-          else
+          HOUR=$(date +%H)
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python spider.py mode=4h
+          elif [ "$HOUR" = "0" ] || [ "$HOUR" = "4" ] || [ "$HOUR" = "8" ] || [ "$HOUR" = "12" ] || [ "$HOUR" = "16" ] || [ "$HOUR" = "20" ]; then
+            python spider.py mode=4h
+          else
+            python spider.py mode=1h
           fi
 
       - name: Commit & Push
