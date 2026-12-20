@@ -39,37 +39,32 @@ def crawl1():
 # 爬虫 2
 # ==============================================
 def crawl2():
-    try:
+   try:
         user_agent_list = [
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.5195.127 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7); rv:120.0) Gecko/20100101 Firefox/120.0',
         ]
         url = 'https://github.com/abshare3/abshare3.github.io'
         headers = {'User-Agent': random.choice(user_agent_list)}
-        response = requests.get(url, headers=headers, timeout=15)
-        print("status_code:", response.status_code)
-        print("response url:", response.url)  # 看是否被跳转
-        # 只打印前 3000 字符，避免日志爆炸
-        print("page preview:", repr(response.text[:3000]))
-
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        page_source = response.text
         keyword_start = 'Clash Meta for Android 通用）'
         keyword_end = '哪个 Clash 客户端'
-
-        print("keyword in page:", keyword_start in response.text)
-        start_index = response.text.find(keyword_start)
+        start_index = page_source.find(keyword_start)
         if start_index == -1:
-            return "未找到内容"
-        end_index = response.text.find(keyword_end, start_index)
+            return "1：未找到内容"
+        end_index = page_source.find(keyword_end, start_index)
         if end_index == -1:
-            return "未找到结束标识"
-        text = response.text[start_index:end_index + len(keyword_end)]
-        start = text.find('https')
+            return "1：未找到结束标识"
+        text = page_source[start_index:end_index + len(keyword_end)]
+        start = text.find('http')
         end = text.find('\\', start)
         if start != -1 and end != -1:
             return text[start:end]
-        return "未提取到有效链接"
+        return "1：未提取到有效链接"
     except Exception as e:
-        return f"异常：{str(e)}"
+        return f"1异常：{str(e)}"
 
 # ==============================================
 # GitHub 唯一可用：复制图标 + 原生复制功能
