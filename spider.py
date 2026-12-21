@@ -44,9 +44,6 @@ def crawl2():
         response.raise_for_status()
         page_source = response.text
 
-        print("====crawl2 raw content preview====")
-        print(page_source[:4000])
-
         keyword_start = 'Clash Meta for Android 通用）'
         keyword_end = '哪个 Clash 客户端'
 
@@ -58,12 +55,9 @@ def crawl2():
             return f"未找到结束标识:{keyword_end}"
 
         text = page_source[start_index:end_index]
-        print("====截取中间区域====")
-        print(text)
-
-        match = re.search(r'https://[^\s\)\"\']+', text)
-        if match:
-            return match.group()
+        all_links = re.findall(r'https://[^\s\)\"\']+', text)
+        if all_links:
+            return all_links[0]
         return "未提取到有效链接"
     except Exception as e:
         return f"crawl2异常：{str(e)}"
@@ -127,6 +121,12 @@ if __name__ == "__main__":
 ⏱ 更新时间：{update_time}（东八区）
 """
 
-    with open("README.md", "w", encoding="utf-8") as f:
-        f.write(new_content.strip())
+    # 关键：内容不变就跳过写入
+    if new_content.strip() != old.strip():
+        with open("README.md", "w", encoding="utf-8") as f:
+            f.write(new_content.strip())
+        print("文件已更新")
+    else:
+        print("内容无变化，跳过写入")
+
     print("运行模式：", mode)
