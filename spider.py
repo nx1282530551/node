@@ -88,19 +88,16 @@ if __name__ == "__main__":
     if mode == "1h":
         data2 = crawl2()
         data2_btn = copy_btn(data2)
-        # 替换短node
-        new_content = re.sub(
-            r'(## 短node更新\s*\n)[^\n]+',
-            rf'\1{data2_btn}',
-            old
-        )
+        # 匹配：## 短node更新 一直到下一个 ## 标题之前整块内容，flags=DOTALL 允许换行
+        pattern_short = re.compile(r'(## 短node更新\s*\n).*?(?=\n##|\n---|\Z)', re.DOTALL)
+        new_content = pattern_short.sub(rf'\1{data2_btn}', old)
         # 强制刷新时间行
         new_content = re.sub(
             r'⏱ 更新时间：.*?（东八区）',
             time_line,
             new_content
         )
-        # 首次新建兜底
+        # 文件不存在 / 没匹配到，新建完整模板
         if new_content == old:
             new_content = f"""# 自动更新订阅
 
