@@ -1,50 +1,34 @@
-name: Auto Update Subscribe
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
+name: 每四小时更新长节点
 on:
   schedule:
-    - cron: '0 * * * *'
+    # UTC：1,5,9,13,17,21 点，和上面 0/2/4… 错开
+    - cron: "0 1,5,9,13,17,21 * * *"
   workflow_dispatch:
 
 jobs:
-  run:
+  run-spider:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: 检出代码
         uses: actions/checkout@v4
         with:
           persist-credentials: true
-          fetch-depth: 0
 
-      - name: Pull latest remote
-        run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
-          git pull --rebase origin main
-
-      - name: Setup Python
+      - name: 安装 Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install requests
+      - name: 安装依赖
         run: pip install requests
 
-      - name: Run script
-        run: |
-          HOUR=$(date +%H)
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            python spider.py mode=4h
-          elif [ "$HOUR" = "0" ] || [ "$HOUR" = "4" ] || [ "$HOUR" = "8" ] || [ "$HOUR" = "12" ] || [ "$HOUR" = "16" ] || [ "$HOUR" = "20" ]; then
-            python spider.py mode=4h
-          else
-            python spider.py mode=1h
-          fi
+      - name: 运行爬虫（长 node mode=4h）
+        run: python spider.py mode=4h
 
-      - name: Commit & Push
+      - name: 提交更新
         run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add README.md
-          git commit -m "auto update $(date '+%Y-%m-%d %H:%M:%S')" || echo "no change"
-          git push origin main
+          git commit -m "auto: 更新长节点 $(date '+%Y-%m-%d %H:%M:%S')" || echo "无变更，不提交"
+          git push
