@@ -7,6 +7,8 @@ https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/Confi
 
 ## 短node更新
 ```copy
+https://Umi3bM.absslk.xyz/edbb75f42abb67e793a1d17e6463b9de
+```
 https://v7JDKB.absslk.xyz/7b557133ac9be966e2323dd1f9df9090
 ```
 
