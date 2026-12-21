@@ -18,6 +18,12 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
+      - name: Pull latest remote
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@github.com"
+          git pull --rebase origin main
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -39,9 +45,6 @@ jobs:
 
       - name: Commit & Push
         run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
-          git pull --rebase origin main
           git add README.md
           git commit -m "auto update $(date '+%Y-%m-%d %H:%M:%S')" || echo "no change"
           git push origin main
