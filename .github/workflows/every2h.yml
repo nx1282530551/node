@@ -1,1 +1,36 @@
+name: 每两小时更新短节点
+on:
+  schedule:
+    # UTC 时间：0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22 点
+    # 对应东八区 +8，错开 4h 任务
+    - cron: "0 0,2,4,6,8,10,12,14,16,18,20,22 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-spider:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 运行爬虫（短 node mode=1h）
+        run: python spider.py mode=1h
+
+      - name: 提交更新
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "auto: 更新短节点 $(date '+%Y-%m-%d %H:%M:%S')" || echo "无变更，不提交"
+          git push
 
