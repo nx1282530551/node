@@ -83,15 +83,24 @@ if __name__ == "__main__":
     old = read_old_readme()
     now = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
     update_time = now.strftime("%Y-%m-%d %H:%M:%S")
+    time_line = f"⏱ 更新时间：{update_time}（东八区）"
 
     if mode == "1h":
         data2 = crawl2()
         data2_btn = copy_btn(data2)
+        # 替换短node
         new_content = re.sub(
             r'(## 短node更新\s*\n)[^\n]+',
             rf'\1{data2_btn}',
             old
         )
+        # 强制刷新时间行
+        new_content = re.sub(
+            r'⏱ 更新时间：.*?（东八区）',
+            time_line,
+            new_content
+        )
+        # 首次新建兜底
         if new_content == old:
             new_content = f"""# 自动更新订阅
 
@@ -102,9 +111,9 @@ if __name__ == "__main__":
 {data2_btn}
 
 ---
-⏱ 更新时间：{update_time}（东八区）
+{time_line}
 """
-    else:
+    elif mode == "4h":
         data1 = crawl1()
         data2 = crawl2()
         data1_btn = copy_btn(data1)
@@ -118,15 +127,16 @@ if __name__ == "__main__":
 {data2_btn}
 
 ---
-⏱ 更新时间：{update_time}（东八区）
+{time_line}
 """
+    else:
+        new_content = old
 
-    # 关键：内容不变就跳过写入
     if new_content.strip() != old.strip():
         with open("README.md", "w", encoding="utf-8") as f:
             f.write(new_content.strip())
-        print("文件已更新")
+        print("文件已更新（节点或更新时间发生变化）")
     else:
-        print("内容无变化，跳过写入")
+        print("内容完全一致，跳过写入")
 
     print("运行模式：", mode)
