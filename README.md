@@ -6,8 +6,7 @@ https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/Confi
 ```
 
 ## 短node更新
-```copy
-https://ieq1gq.absslk.xyz/f2a91965112d5f1a20683a6a70e98b16
-```
+`crawl2异常：503 Server Error: Backend.max_conn reached for url: https://raw.githubusercontent.com/abshare3/abshare3.github.io/main/README.md`
+
 ---
-⏱ 更新时间：2026-12-25 21:03:25（东八区）
+⏱ 更新时间：2026-12-26 00:10:36（东八区）
