@@ -9,6 +9,5 @@ https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/Confi
 ```copy
 https://Ek04XF.absslk.xyz/35c1d397a6afac8545801bf557ba5f4a
 ```
-
 ---
-⏱ 更新时间：2026-12-27 08:17:35（东八区）
+⏱ 更新时间：2026-12-27 12:19:47（东八区）
