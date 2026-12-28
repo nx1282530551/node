@@ -7,7 +7,8 @@ https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/Confi
 
 ## 短node更新
 ```copy
-https://7XceJY.absslk.xyz/8978b97f2b8ec0a3d70f955e4aa58158
+https://ngTrFG.absslk.xyz/12c393132e5363f52ce0a55ec52db5ad
 ```
+
 ---
-⏱ 更新时间：2026-12-28 12:48:23（东八区）
+⏱ 更新时间：2026-12-28 15:38:30（东八区）
