@@ -9,6 +9,5 @@ https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/Confi
 ```copy
 https://uBOI4n.absslk.xyz/0b93ba0af49553350118c6def53cc764
 ```
-
 ---
-⏱ 更新时间：2027-01-01 06:27:08（东八区）
+⏱ 更新时间：2027-01-01 09:12:06（东八区）
